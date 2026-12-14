@@ -29,7 +29,14 @@ classifiers = [
   "Typing :: Typed",
 ]
 dynamic = ["version"]
-dependencies = []
+dependencies = [
+    "ghapi>=2",
+    "msgspec>=0.23.0",
+    "rich>=15.0.0",
+]
+
+[project.scripts]
+prnotes = "prnotes.__main__:main"
 
 [project.urls]
 Homepage = "https://github.com/henryiii/prnotes"
@@ -90,13 +97,10 @@ warn_unused_configs = true
 strict = true
 enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
 warn_unreachable = true
-disallow_untyped_defs = false
-disallow_incomplete_defs = false
 
 [[tool.mypy.overrides]]
-module = "prnotes.*"
-disallow_untyped_defs = true
-disallow_incomplete_defs = true
+module = "ghapi.*"
+ignore_missing_imports = true
 
 
 [tool.ruff]
@@ -159,3 +163,37 @@ messages_control.disable = [
   "missing-function-docstring",
   "wrong-import-position",
 ]
+
+[tool.prnotes]
+repo = "henryiii/prnotes"
+
+[tool.prnotes.input]
+regex = '''
+^\#+\ Suggested\ changelog\ entry:?\s*$ # Match the heading, colon optional
+    (?:\s*<!--.*?-->)?                     # Optionally match one comment
+    (?P<content>.*?)                       # Lazily capture content until...
+    (?=                                    # Lookahead for one of the following:
+        ^(?:-{3,}|_{3,}|\*{3,})\s*$        #   A horizontal rule (---, ___, ***)
+      | ^<!--\s*readthedocs                #   A comment starting with 'readthedocs'
+      | ^\#\#                              #   A new heading
+      | \Z                                 #   End of string
+    )
+'''
+
+[tool.prnotes.selection]
+mode = "labels"
+label = "needs changelog"
+
+
+[tool.prnotes.cats]
+mode = "conventional"
+
+[tool.prnotes.cats.entries]
+feat = "New Features"
+fix = "Bug fixes"
+refactor = "Refactoring"
+docs = "Documentation"
+tests = "Tests"
+ci = "CI"
+chore = "Other"
+unknown = "Uncategorised"
