@@ -1,24 +1,10 @@
 import re
-import shutil
-import subprocess
 from collections.abc import AsyncIterable
 
 from rich import print
 from rich.syntax import Syntax
 
 from prnotes.types import Issue
-
-
-def auto_token() -> str:
-    gh = shutil.which("gh")
-    if not gh:
-        return ""
-    result = subprocess.run(
-        [gh, "auth", "token"], capture_output=True, text=True, check=False
-    )
-    if result.returncode != 0:
-        return ""
-    return result.stdout.strip()
 
 
 async def process_prs(

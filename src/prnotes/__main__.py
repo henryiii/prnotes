@@ -19,7 +19,7 @@ async def collect(args: argparse.Namespace) -> None:
     token = (
         os.environ.get(config.token_env)
         if config.token_env
-        else prnotes.processor.auto_token()
+        else prnotes.remote.auto_token()
     )
     if not token:
         msg = "GitHub token is required. Set via envvar or GitHub CLI."

@@ -6,29 +6,33 @@ from typing import Any, Literal
 import msgspec
 
 
-class Input(msgspec.Struct, forbid_unknown_fields=True, kw_only=True, rename="kebab"):
+class ConfigStruct(
+    msgspec.Struct, forbid_unknown_fields=True, kw_only=True, rename="kebab"
+):
+    pass
+
+
+class Input(ConfigStruct):
     regex: str
 
 
-class Cats(msgspec.Struct, forbid_unknown_fields=True, kw_only=True, rename="kebab"):
+class Cats(ConfigStruct):
     mode: Literal["conventional"]
-    title: str = r"(?P<cat>\w+)(?:\((?P<sub>[^)]+)\))?!?:"
     entries: dict[str, str]
+    title: str = r"(?P<cat>\w+)(?:\((?P<sub>[^)]+)\))?!?:"
 
 
-class Selection(
-    msgspec.Struct, forbid_unknown_fields=True, kw_only=True, rename="kebab"
-):
+class Selection(ConfigStruct):
     mode: Literal["labels"]
     label: str
 
 
-class Config(msgspec.Struct, forbid_unknown_fields=True, kw_only=True, rename="kebab"):
+class Config(ConfigStruct):
     repo: str
-    token_env: str = ""  # environment variable to get the token from, if set
     input: Input
     selection: Selection
     cats: Cats
+    token_env: str = ""  # environment variable to get the token from, if set
 
 
 def load_config(path: Path, args: argparse.Namespace) -> Config:
