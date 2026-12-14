@@ -15,7 +15,6 @@ license-files = ["LICENSE"]
 requires-python = ">=3.11"
 classifiers = [
   "Development Status :: 1 - Planning",
-  "Intended Audience :: Science/Research",
   "Intended Audience :: Developers",
   "Operating System :: OS Independent",
   "Programming Language :: Python",
@@ -25,14 +24,14 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
-  "Topic :: Scientific/Engineering",
+  "Topic :: Software Development",
   "Typing :: Typed",
 ]
 dynamic = ["version"]
 dependencies = [
-    "ghapi>=2",
-    "msgspec>=0.23.0",
-    "rich>=15.0.0",
+  "ghapi>=2",
+  "msgspec>=0.23.0",
+  "rich>=15.0.0",
 ]
 
 [project.scripts]
@@ -54,7 +53,7 @@ dev = [
   { include-group = "test" },
 ]
 docs = [
-    "zensical>=0.0.20",
+  "zensical>=0.0.20",
 ]
 
 

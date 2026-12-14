@@ -1,4 +1,5 @@
 import re
+import shutil
 import subprocess
 from collections.abc import AsyncIterable
 
@@ -9,8 +10,11 @@ from prnotes.types import Issue
 
 
 def auto_token() -> str:
+    gh = shutil.which("gh")
+    if not gh:
+        return ""
     result = subprocess.run(
-        ["gh", "auth", "token"], capture_output=True, text=True, check=False
+        [gh, "auth", "token"], capture_output=True, text=True, check=False
     )
     if result.returncode != 0:
         return ""
@@ -24,14 +28,9 @@ async def process_prs(
     cats_descr: dict[str, str],
 ) -> None:
     missing = []
-    old = []
     cats: dict[str, dict[str, list[str]]] = {c: {} for c in cats_descr}
 
     async for pr in prs:
-        if "```rst" in pr.body:
-            old.append(pr)
-            continue
-
         changelog = regex.search(pr.body or "")
         if not changelog:
             missing.append(pr)
@@ -84,14 +83,5 @@ async def process_prs(
         print("[bold]Template:\n")
         msg = "## Suggested changelog entry:"
         print(Syntax(msg, "md", theme="ansi_light"))
-
-    if old:
-        print()
-        print("[red]" + "-" * 30)
-        print()
-
-        for issue in old:
-            print(f"[red bold]Old:[/red bold][red] {issue.title}")
-            print(f"[red]  {issue.html_url}\n")
 
     print()

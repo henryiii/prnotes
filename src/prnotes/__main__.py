@@ -10,6 +10,10 @@ import prnotes.processor
 import prnotes.remote
 
 
+class CollectError(Exception):
+    pass
+
+
 async def collect(args: argparse.Namespace) -> None:
     config = prnotes.config.load_config(Path("pyproject.toml"), args)
     token = (
@@ -19,11 +23,11 @@ async def collect(args: argparse.Namespace) -> None:
     )
     if not token:
         msg = "GitHub token is required. Set via envvar or GitHub CLI."
-        raise ValueError(msg)
+        raise CollectError(msg)
     owner, slash, repo = config.repo.partition("/")
     if not slash:
         msg = "Repository must be in the format 'owner/repo'."
-        raise ValueError(msg)
+        raise CollectError(msg)
     api = prnotes.remote.Api(owner, repo, token)
     match config.selection.mode:
         case "labels":
@@ -56,7 +60,10 @@ def main() -> None:
 
     args = parser.parse_args()
     if hasattr(args, "func"):
-        asyncio.run(args.func(args))
+        try:
+            asyncio.run(args.func(args))
+        except CollectError as e:
+            parser.error(str(e))
     else:
         parser.print_help()
 
